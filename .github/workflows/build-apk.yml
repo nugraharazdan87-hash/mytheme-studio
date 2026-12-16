@@ -40,8 +40,33 @@ jobs:
       - name: Extract project
         run: unzip MyThemeStudio_Android_Starter_v0.2.zip -d source
 
-      - name: Fix compile SDK
-        run: sed -i 's/compileSdk = 34/compileSdk = 35/' source/MyThemeStudio/app/build.gradle.kts
+      - name: Fix compile SDK and JVM target
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("source/MyThemeStudio/app/build.gradle.kts")
+          s = p.read_text()
+
+          s = s.replace("compileSdk = 34", "compileSdk = 35")
+
+          old = "    buildFeatures { compose = true }"
+          new = """    buildFeatures { compose = true }
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+              kotlinOptions {
+                  jvmTarget = "17"
+              }"""
+
+          if "jvmTarget = " not in s:
+              if old not in s:
+                  raise SystemExit("Bagian buildFeatures tidak ditemukan")
+              s = s.replace(old, new, 1)
+
+          p.write_text(s)
+          PY
 
       - name: Build APK
         run: |
