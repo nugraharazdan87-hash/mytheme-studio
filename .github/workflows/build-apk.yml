@@ -66,6 +66,31 @@ jobs:
               s = s.replace(old, new, 1)
 
           p.write_text(s)
+          print("Perbaikan Gradle berhasil")
+          PY
+
+      - name: Fix MainActivity canvas coordinates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          p = Path("source/MyThemeStudio/app/src/main/java/com/mythemestudio/MainActivity.kt")
+          s = p.read_text()
+
+          old_x = 'val xPx = with(density) { (widget.x / 100f * maxWidth.value).dp.toPx() }'
+          old_y = 'val yPx = with(density) { (widget.y / 100f * maxHeight.value).dp.toPx() }'
+
+          new_x = 'val xPx = canvasW * widget.x / 100f'
+          new_y = 'val yPx = canvasH * widget.y / 100f'
+
+          if old_x not in s or old_y not in s:
+              raise SystemExit("Kode koordinat lama tidak ditemukan")
+
+          s = s.replace(old_x, new_x, 1)
+          s = s.replace(old_y, new_y, 1)
+
+          p.write_text(s)
+          print("Perbaikan koordinat berhasil")
           PY
 
       - name: Build APK
